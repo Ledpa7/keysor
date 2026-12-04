@@ -1,0 +1,57 @@
+# Apply from the root of the archived Mac source used for the 2026-12-04 trial build.
+# Baseline remote_events.m SHA-256: 4f09de9c9d38c0f3e7f19ffe1b8ddf321e0a6cf5cd61b63f65e34907a2a35e7c
+--- a/src/platform/macos/remote_events.m
++++ b/src/platform/macos/remote_events.m
+@@ -204,7 +204,52 @@
+     return sendRemoteClick(x, y, twice, right, false);
+ }
+ 
++static BOOL keysorMissionControlAtPoint(CGPoint point) {
++    NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(
++        kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements,
++        kCGNullWindowID));
++    for (NSDictionary *window in windows) {
++        // Dock exposes an additional display-sized layer during Mission Control.
++        if (![window[(id)kCGWindowOwnerName] isEqualToString:@"Dock"] ||
++            [window[(id)kCGWindowLayer] intValue] != 18) continue;
++        CGRect bounds;
++        if (CGRectMakeWithDictionaryRepresentation(
++                (__bridge CFDictionaryRef)window[(id)kCGWindowBounds], &bounds) &&
++            CGRectContainsPoint(bounds, point)) return YES;
++    }
++    return NO;
++}
++
++static void keysorClickMissionControl(CGPoint point) {
++    CGEventRef hover = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, point, kCGMouseButtonLeft);
++    CGEventRef down = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseDown, point, kCGMouseButtonLeft);
++    CGEventRef up = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseUp, point, kCGMouseButtonLeft);
++    if (hover && down && up) {
++        CGEventSetFlags(hover, 0);
++        CGEventSetFlags(down, 0);
++        CGEventSetFlags(up, 0);
++        CGEventSetIntegerValueField(down, kCGMouseEventClickState, 1);
++        CGEventSetIntegerValueField(up, kCGMouseEventClickState, 1);
++        CGEventPost(kCGHIDEventTap, hover);
++        [NSThread sleepForTimeInterval:0.02];
++        CGEventSetTimestamp(down, mach_absolute_time());
++        CGEventPost(kCGHIDEventTap, down);
++        [NSThread sleepForTimeInterval:0.01];
++        CGEventSetTimestamp(up, mach_absolute_time());
++        CGEventPost(kCGHIDEventTap, up);
++    }
++    if (hover) CFRelease(hover);
++    if (down) CFRelease(down);
++    if (up) CFRelease(up);
++}
++
+ void keysor_remote_space_down(double x, double y) {
++    CGPoint point = CGPointMake(x, y);
++    if (keysorMissionControlAtPoint(point)) {
++        // Let WindowServer select the thumbnail before focusing an app.
++        keysorClickMissionControl(point);
++        return;
++    }
+     sendRemoteClick(x, y, false, false, true);
+ }
+ 
