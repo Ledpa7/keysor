@@ -87,6 +87,7 @@ document.addEventListener('keydown', event => {
   if (event.code === 'CapsLock' && !event.shiftKey && !event.defaultPrevented) {
     if (!event.repeat) {
       enabled = !enabled;
+      document.documentElement.classList.toggle('keysor-off', !enabled);
       stop();
     }
     return;
