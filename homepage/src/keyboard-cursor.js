@@ -13,10 +13,22 @@ document.body.append(cursor);
 let x = innerWidth / 2, y = innerHeight / 2;
 let frame = 0, last = 0;
 
+const basePixelsPerSecond = 1100;
+let sensitivity = 1;
+export function setCursorSensitivity(value) {
+  sensitivity = value;
+}
+
+function updateGridGlow() {
+  document.documentElement.style.setProperty('--mouse-x', `${x + window.scrollX}px`);
+  document.documentElement.style.setProperty('--mouse-y', `${y + window.scrollY}px`);
+}
+
 function render() {
   x = Math.max(0, Math.min(document.documentElement.clientWidth - 1, x));
   y = Math.max(0, Math.min(innerHeight - 1, y));
   cursor.style.transform = `translate(${x - 16}px, ${y - 16}px)`;
+  updateGridGlow();
   cursor.hidden = false;
   document.documentElement.classList.add('keyboard-pointing');
 }
@@ -44,7 +56,7 @@ function scrollAtPointer(horizontal, amount) {
 }
 
 function step(now) {
-  const distance = Math.min(40, now - last) * 0.55;
+  const distance = Math.min(40, now - last) / 1000 * basePixelsPerSecond * sensitivity;
   last = now;
   let dx = 0, dy = 0, sx = 0, sy = 0;
   for (const code of held) {
@@ -89,7 +101,13 @@ document.addEventListener('keyup', event => {
   held.delete(event.code);
   if (!held.size) { cancelAnimationFrame(frame); frame = 0; }
 });
-document.addEventListener('pointermove', event => { stop(); x = event.clientX; y = event.clientY; });
+document.addEventListener('pointermove', event => {
+  stop();
+  x = event.clientX;
+  y = event.clientY;
+  updateGridGlow();
+});
+window.addEventListener('scroll', updateGridGlow, { passive: true });
 document.addEventListener('pointerdown', stop);
 document.addEventListener('focusin', event => { if (editable(event.target)) stop(); });
 document.addEventListener('keydown', event => { if (event.key === 'Tab' || event.key === 'Escape') stop(); });

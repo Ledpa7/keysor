@@ -1,4 +1,4 @@
-import './keyboard-cursor.js';
+import { setCursorSensitivity } from './keyboard-cursor.js';
 import { translations } from './translations.js';
 // Keysor Sandbox Interactive Simulation
 
@@ -152,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 2. Sensitivity Values
+    setCursorSensitivity(hudState.sensitivity);
     hudSensValue.textContent = hudState.sensitivity.toFixed(1);
     document.getElementById('hud-val-base').textContent = hudState.base.toFixed(1);
     document.getElementById('hud-val-max').textContent = hudState.max.toFixed(1);
@@ -323,17 +324,5 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize
   updateHudUI();
   resizeHud();
-
-  // Track mouse coordinates for background grid glow (throttled with rAF)
-  let mouseMovePending = false;
-  document.addEventListener('mousemove', (e) => {
-    if (mouseMovePending) return;
-    mouseMovePending = true;
-    requestAnimationFrame(() => {
-      document.documentElement.style.setProperty('--mouse-x', `${e.pageX}px`);
-      document.documentElement.style.setProperty('--mouse-y', `${e.pageY}px`);
-      mouseMovePending = false;
-    });
-  });
 
 });
