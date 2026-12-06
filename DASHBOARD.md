@@ -1171,3 +1171,5 @@ See [WINDOWS_FIXES_MAC_HANDOFF.md](WINDOWS_FIXES_MAC_HANDOFF.md) for current com
 
 - 스크롤한 상태에서 세 감도 모두 격자 조명의 문서 좌표와 가상 커서 중심의 문서 좌표가 0.01px 이내로 일치했다.
 2026-12-07 후속 조정. 홈페이지 WASD 기본 속도를 825 CSS px/s로 낮췄다. Shift를 누르는 동안 앱의 src/hook.rs와 동일하게 현재 이동 속도의 1/4(기본 206.25 CSS px/s)을 적용한다. 스크롤 기본 속도는 1,100 CSS px/s다. Vite 빌드 성공. 로컬 Edge에서 D를 계속 누르고 160ms씩 측정한 이동량은 일반 132px, Shift 33px, Shift 해제 후 132px였다. F 단일 입력 스크롤은 18px였다.
+2026-12-07 홈페이지 체험에 Caps Lock ON/OFF 전환을 추가했다. 초기 상태는 ON이며 페이지 내 상태 문구를 갱신한다. Vite 빌드 통과. 로컬 Edge에서 이동 중 OFF로 전환, 반복 키다운 시 상태 유지, OFF에서 D/F 비활성, 다시 ON에서 Shift+D 및 F 동작을 확인했다.
+다운로드 버튼 위 체험 안내를 한국어·영어·중국어 모두 한 문장으로 줄이고 키 이름을 W A S D / R F로 표기했다.

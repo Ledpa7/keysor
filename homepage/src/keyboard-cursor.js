@@ -16,6 +16,8 @@ let frame = 0, last = 0;
 const movePixelsPerSecond = 825;
 const scrollPixelsPerSecond = 1100;
 let precision = false;
+let enabled = true;
+const modeStatus = document.getElementById('keyboard-mode-status');
 let sensitivity = 1;
 export function setCursorSensitivity(value) {
   sensitivity = value;
@@ -83,6 +85,15 @@ function editable(el) {
 }
 document.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || editable(event.target)) return stop();
+  if (event.code === 'CapsLock' && !event.shiftKey && !event.defaultPrevented) {
+    if (!event.repeat) {
+      enabled = !enabled;
+      stop();
+      modeStatus.textContent = enabled ? 'Keysor ON' : 'Keysor OFF';
+    }
+    return;
+  }
+  if (!enabled) return;
   precision = event.shiftKey;
   if (event.key === 'Shift') return;
   if (precision && !movement.has(event.code)) return stop();
