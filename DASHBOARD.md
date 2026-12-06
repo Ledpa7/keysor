@@ -1170,3 +1170,4 @@ See [WINDOWS_FIXES_MAC_HANDOFF.md](WINDOWS_FIXES_MAC_HANDOFF.md) for current com
 | 1.9 | 33.44px |
 
 - 스크롤한 상태에서 세 감도 모두 격자 조명의 문서 좌표와 가상 커서 중심의 문서 좌표가 0.01px 이내로 일치했다.
+2026-12-07 후속 조정. 홈페이지 WASD 기본 속도를 825 CSS px/s로 낮췄다. Shift를 누르는 동안 앱의 src/hook.rs와 동일하게 현재 이동 속도의 1/4(기본 206.25 CSS px/s)을 적용한다. 스크롤 기본 속도는 1,100 CSS px/s다. Vite 빌드 성공. 로컬 Edge에서 D를 계속 누르고 160ms씩 측정한 이동량은 일반 132px, Shift 33px, Shift 해제 후 132px였다. F 단일 입력 스크롤은 18px였다.

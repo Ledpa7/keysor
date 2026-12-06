@@ -13,7 +13,9 @@ document.body.append(cursor);
 let x = innerWidth / 2, y = innerHeight / 2;
 let frame = 0, last = 0;
 
-const basePixelsPerSecond = 1100;
+const movePixelsPerSecond = 825;
+const scrollPixelsPerSecond = 1100;
+let precision = false;
 let sensitivity = 1;
 export function setCursorSensitivity(value) {
   sensitivity = value;
@@ -37,6 +39,7 @@ function stop() {
   cancelAnimationFrame(frame);
   frame = 0;
   held.clear();
+  precision = false;
   cursor.hidden = true;
   document.documentElement.classList.remove('keyboard-pointing');
 }
@@ -56,7 +59,9 @@ function scrollAtPointer(horizontal, amount) {
 }
 
 function step(now) {
-  const distance = Math.min(40, now - last) / 1000 * basePixelsPerSecond * sensitivity;
+  const elapsedSeconds = Math.min(40, now - last) / 1000;
+  const distance = elapsedSeconds * sensitivity * movePixelsPerSecond / (precision ? 4 : 1);
+  const scrollDistance = elapsedSeconds * sensitivity * scrollPixelsPerSecond;
   last = now;
   let dx = 0, dy = 0, sx = 0, sy = 0;
   for (const code of held) {
@@ -68,8 +73,8 @@ function step(now) {
   x += dx * scale;
   y += dy * scale;
   render();
-  if (sx) scrollAtPointer(true, sx * distance);
-  if (sy) scrollAtPointer(false, sy * distance);
+  if (sx) scrollAtPointer(true, sx * scrollDistance);
+  if (sy) scrollAtPointer(false, sy * scrollDistance);
   frame = requestAnimationFrame(step);
 }
 
@@ -77,7 +82,10 @@ function editable(el) {
   return el?.isContentEditable || el?.closest?.('input, textarea, select, [role="textbox"]');
 }
 document.addEventListener('keydown', event => {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.isComposing || editable(event.target)) return stop();
+  if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || editable(event.target)) return stop();
+  precision = event.shiftKey;
+  if (event.key === 'Shift') return;
+  if (precision && !movement.has(event.code)) return stop();
   if (event.defaultPrevented || (!(event.code in directions) && event.code !== 'Space')) return;
   if (event.code === 'Space' && cursor.hidden && event.target.closest?.('a,button,[role="button"]')) return;
   event.preventDefault();
@@ -98,6 +106,7 @@ document.addEventListener('keydown', event => {
   }
 });
 document.addEventListener('keyup', event => {
+  precision = event.shiftKey;
   held.delete(event.code);
   if (!held.size) { cancelAnimationFrame(frame); frame = 0; }
 });
