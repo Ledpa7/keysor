@@ -17,7 +17,6 @@ const movePixelsPerSecond = 825;
 const scrollPixelsPerSecond = 1100;
 let precision = false;
 let enabled = true;
-const modeStatus = document.getElementById('keyboard-mode-status');
 let sensitivity = 1;
 export function setCursorSensitivity(value) {
   sensitivity = value;
@@ -89,7 +88,6 @@ document.addEventListener('keydown', event => {
     if (!event.repeat) {
       enabled = !enabled;
       stop();
-      modeStatus.textContent = enabled ? 'Keysor ON' : 'Keysor OFF';
     }
     return;
   }
