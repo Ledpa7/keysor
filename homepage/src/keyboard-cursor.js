@@ -1,0 +1,97 @@
+const directions = {
+  KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0],
+  KeyQ: [-1, 0], KeyE: [1, 0], KeyR: [0, -1], KeyF: [0, 1],
+};
+const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+const held = new Set();
+const cursor = document.createElement('img');
+cursor.src = '/cursor.svg';
+cursor.alt = '';
+cursor.hidden = true;
+cursor.className = 'keyboard-cursor';
+document.body.append(cursor);
+let x = innerWidth / 2, y = innerHeight / 2;
+let frame = 0, last = 0;
+
+function render() {
+  x = Math.max(0, Math.min(document.documentElement.clientWidth - 1, x));
+  y = Math.max(0, Math.min(innerHeight - 1, y));
+  cursor.style.transform = `translate(${x - 16}px, ${y - 16}px)`;
+  cursor.hidden = false;
+  document.documentElement.classList.add('keyboard-pointing');
+}
+
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  held.clear();
+  cursor.hidden = true;
+  document.documentElement.classList.remove('keyboard-pointing');
+}
+
+function scrollAtPointer(horizontal, amount) {
+  for (let el = document.elementFromPoint(x, y); el && el !== document.body; el = el.parentElement) {
+    const style = getComputedStyle(el);
+    if (!/^(auto|scroll)$/.test(horizontal ? style.overflowX : style.overflowY)) continue;
+    const offset = horizontal ? el.scrollLeft : el.scrollTop;
+    const limit = horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+    if (amount < 0 ? offset > 0 : offset < limit - 1) {
+      el.scrollBy({left: horizontal ? amount : 0, top: horizontal ? 0 : amount, behavior: 'instant'});
+      return;
+    }
+  }
+  window.scrollBy({left: horizontal ? amount : 0, top: horizontal ? 0 : amount, behavior: 'instant'});
+}
+
+function step(now) {
+  const distance = Math.min(40, now - last) * 0.55;
+  last = now;
+  let dx = 0, dy = 0, sx = 0, sy = 0;
+  for (const code of held) {
+    const [a, b] = directions[code];
+    if (movement.has(code)) { dx += a; dy += b; }
+    else { sx += a; sy += b; }
+  }
+  const scale = distance / (Math.hypot(dx, dy) || 1);
+  x += dx * scale;
+  y += dy * scale;
+  render();
+  if (sx) scrollAtPointer(true, sx * distance);
+  if (sy) scrollAtPointer(false, sy * distance);
+  frame = requestAnimationFrame(step);
+}
+
+function editable(el) {
+  return el?.isContentEditable || el?.closest?.('input, textarea, select, [role="textbox"]');
+}
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.isComposing || editable(event.target)) return stop();
+  if (event.defaultPrevented || (!(event.code in directions) && event.code !== 'Space')) return;
+  if (event.code === 'Space' && cursor.hidden && event.target.closest?.('a,button,[role="button"]')) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  render();
+  if (event.code === 'Space') {
+    const target = document.elementFromPoint(x, y)?.closest('button,a[href],input,select,textarea,label,[role="button"],[onclick]');
+    if (target && !target.matches(':disabled')) {
+      target.focus({preventScroll: true});
+      target.click();
+    }
+  } else {
+    held.add(event.code);
+    if (!frame) {
+      last = performance.now() - 16;
+      step(performance.now());
+    }
+  }
+});
+document.addEventListener('keyup', event => {
+  held.delete(event.code);
+  if (!held.size) { cancelAnimationFrame(frame); frame = 0; }
+});
+document.addEventListener('pointermove', event => { stop(); x = event.clientX; y = event.clientY; });
+document.addEventListener('pointerdown', stop);
+document.addEventListener('focusin', event => { if (editable(event.target)) stop(); });
+document.addEventListener('keydown', event => { if (event.key === 'Tab' || event.key === 'Escape') stop(); });
+window.addEventListener('blur', stop);
+document.addEventListener('visibilitychange', stop);

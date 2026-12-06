@@ -1,5 +1,6 @@
   export const translations = {
     en: {
+      demo_hint: "Try it here: WASD moves the cursor, R/F scroll up/down, Q/E scroll left/right, and Space clicks.",
       title: "Keysor — Keyboard-only Mouse Cursor Controller",
       description: "Under 3MB ultra-lightweight, ultra-stable native mouse emulator powered by Rust and Win32 low-level hooks. Supports magnet snapping & custom hotkeys.",
       nav_features: "Features",
@@ -121,6 +122,7 @@
       footer_copyright: "© 2026 Priesm. All rights reserved."
     },
     ko: {
+      demo_hint: "여기서 바로 체험하세요. WASD로 커서를 움직이고, R/F로 위아래, Q/E로 좌우를 스크롤하세요. 스페이스바를 누르면 클릭합니다.",
       title: "Keysor — 마우스 없는 마우스 커서 조작 유틸리티",
       description: "Rust와 Win32 저수준 훅으로 구현된 3MB 미만 초경량 네이티브 마우스 에뮬레이터. 자석 흡착 모드 및 외부 앱 단축키 실행 지원.",
       nav_features: "주요 기능",
@@ -242,6 +244,7 @@
       footer_copyright: "© 2026 Priesm. All rights reserved."
     },
     zh: {
+      demo_hint: "在本页体验：WASD 移动光标，R/F 上下滚动，Q/E 左右滚动，空格键点击。",
       title: "Keysor — 键盘操控鼠标光标实用工具",
       description: "基于 Rust 和 Win32 低级钩子实现的 3MB 以下超轻量、超稳定原生鼠标模拟器。支持磁铁吸附和自定义快捷键。",
       nav_features: "主要功能",

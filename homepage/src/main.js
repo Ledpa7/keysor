@@ -1,3 +1,4 @@
+import './keyboard-cursor.js';
 import { translations } from './translations.js';
 // Keysor Sandbox Interactive Simulation
 
