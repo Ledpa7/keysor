@@ -140,11 +140,9 @@ html.keyboard-pointing, html.keyboard-pointing * { cursor: none !important; }
     border-color 150ms, background-color 150ms, color 150ms, filter 150ms;
 }
 
-@media (hover: hover) {
-  #hud-container :is(button:enabled, a[href]):hover {
-    transform: scale(1.055);
-    box-shadow: 0 0 0 1px #2fffad, 0 4px 12px #2fffad38;
-  }
+#hud-container :is(button:enabled, a[href])[data-hud-hover] {
+  transform: scale(1.055);
+  box-shadow: 0 0 0 1px #2fffad, 0 4px 12px #2fffad38;
 }
 
 #hud-container :is(button:enabled, a[href]):focus-visible {
@@ -160,7 +158,7 @@ html.keyboard-pointing, html.keyboard-pointing * { cursor: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   #hud-container :is(button:enabled, a[href]),
-  #hud-container :is(button:enabled, a[href]):is(:hover, :active) {
+  #hud-container :is(button:enabled, a[href]):is([data-hud-hover], :active) {
     transform: none;
     transition: none;
   }

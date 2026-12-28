@@ -74,14 +74,27 @@ function updateGridGlow() {
   document.documentElement.style.setProperty('--mouse-y', `${y + window.scrollY}px`);
 }
 
+let hoverTarget;
+function updateHover() {
+  const hit = cursor.hidden ? null : document.elementFromPoint(x, y);
+  if (snapped) snapped.classList.toggle('keysor-snapped', snapped.contains(hit));
+  const target = hit?.closest('#hud-container :is(button:enabled, a[href])') ?? null;
+  // undefined means physical pointer, null means keyboard over empty space.
+  const next = cursor.hidden ? undefined : target;
+  if (next === hoverTarget) return;
+  hoverTarget = next;
+  document.dispatchEvent(new CustomEvent('keysor-hover', {detail: target}));
+}
+
 function render() {
   x = Math.max(0, Math.min(document.documentElement.clientWidth - 1, x));
   y = Math.max(0, Math.min(innerHeight - 1, y));
   cursor.style.transform = `translate(${x - 16}px, ${y - 16}px)`;
   updateGridGlow();
-  if (snapped) snapped.classList.toggle('keysor-snapped', snapped.contains(document.elementFromPoint(x, y)));
+
   cursor.hidden = false;
   document.documentElement.classList.add('keyboard-pointing');
+  updateHover();
 }
 
 function stop() {
@@ -92,6 +105,7 @@ function stop() {
   precision = false;
   cursor.hidden = true;
   document.documentElement.classList.remove('keyboard-pointing');
+  updateHover();
 }
 
 function scrollAtPointer(horizontal, amount) {
@@ -194,8 +208,12 @@ document.addEventListener('pointermove', event => {
   x = event.clientX;
   y = event.clientY;
   updateGridGlow();
-});
-window.addEventListener('scroll', updateGridGlow, { passive: true });
+}, { capture: true, passive: true });
+window.addEventListener('scroll', () => {
+  updateGridGlow();
+  if (!cursor.hidden) updateHover();
+}, { passive: true });
+window.addEventListener('resize', updateHover);
 document.addEventListener('pointerdown', stop);
 document.addEventListener('focusin', event => { if (editable(event.target)) stop(); });
 document.addEventListener('keydown', event => { if (event.key === 'Tab' || event.key === 'Escape') stop(); });

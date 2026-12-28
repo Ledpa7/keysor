@@ -76,12 +76,29 @@ document.addEventListener('DOMContentLoaded', () => {
       window.addEventListener('resize', position);
       document.addEventListener('keydown', dismiss);
     }
-    control.addEventListener('mouseenter', show);
-    control.addEventListener('mouseleave', hide);
-    control.addEventListener('focus', () => {
-      if (control.matches(':focus-visible')) show();
+    function setHover(active) {
+      if (control.hasAttribute('data-hud-hover') === active) return;
+      control.toggleAttribute('data-hud-hover', active);
+      if (active) show();
+      else hide();
+    }
+    const keyboardActive = () => document.documentElement.classList.contains('keyboard-pointing');
+    document.addEventListener('keysor-hover', event => {
+      if (event.detail !== control && !tip.hidden) hide();
+      setHover(event.detail === control);
     });
-    control.addEventListener('blur', hide);
+    function mouseHover() {
+      if (!keyboardActive()) setHover(true);
+    }
+    control.addEventListener('mouseenter', mouseHover);
+    control.addEventListener('pointermove', mouseHover, {passive: true});
+    control.addEventListener('mouseleave', () => {
+      if (!keyboardActive()) setHover(false);
+    });
+    control.addEventListener('focus', () => {
+      if (!keyboardActive() && control.matches(':focus-visible')) show();
+    });
+    control.addEventListener('blur', () => { if (!control.hasAttribute('data-hud-hover')) hide(); });
     control.addEventListener('click', () => {
       if (key === 'hud-alert-close') hide();
       else if (!tip.hidden) requestAnimationFrame(position);
