@@ -1,4 +1,4 @@
-import { setCursorSensitivity } from './keyboard-cursor.js';
+import { setCursorSensitivity, setCursorModes } from './keyboard-cursor.js';
 import { translations } from './translations.js';
 // Keysor Sandbox Interactive Simulation
 
@@ -200,6 +200,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Sensitivity Values
     setCursorSensitivity(hudState.sensitivity);
+    setCursorModes(hudState.pixelMode, hudState.magnetMode);
+    hudBtnPixel.setAttribute('aria-pressed', hudState.pixelMode);
+    hudBtnMagnet.setAttribute('aria-pressed', hudState.magnetMode);
     hudSensValue.textContent = hudState.sensitivity.toFixed(1);
     document.getElementById('hud-val-base').textContent = hudState.base.toFixed(1);
     document.getElementById('hud-val-max').textContent = hudState.max.toFixed(1);

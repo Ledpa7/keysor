@@ -22,6 +22,53 @@ export function setCursorSensitivity(value) {
   sensitivity = value;
 }
 
+let pixelMode = false, magnetMode = false;
+let nextPixel = 0;
+let snapped = null;
+let originControl = null;
+const controls = 'button,a[href],input,select,textarea,label,[role="button"],[onclick]';
+
+function clearSnap() {
+  snapped?.classList.remove('keysor-snapped');
+  snapped = null;
+}
+
+export function setCursorModes(pixel, magnet) {
+  pixelMode = pixel;
+  magnetMode = magnet;
+  if (!magnet) clearSnap();
+}
+
+// Only acquire on release. Keep the last target excluded until the cursor
+// leaves its capture area so one-pixel taps can move away from the center.
+function snapNearby() {
+  if (!magnetMode || cursor.hidden || precision) return;
+  let best = null, radius = 22;
+  for (const el of document.querySelectorAll(controls)) {
+    if (el.matches(':disabled, [aria-disabled="true"]')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const gap = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (el === snapped) {
+      if (gap > 22) clearSnap();
+      else if (!gap) return;
+      continue;
+    }
+    if (gap > radius || el === originControl) continue;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (document.elementFromPoint(cx, cy)?.closest(controls) !== el) continue;
+    best = {el, cx, cy};
+    radius = gap;
+  }
+  if (!best) return;
+  clearSnap();
+  snapped = best.el;
+  snapped.classList.add('keysor-snapped');
+  x = best.cx;
+  y = best.cy;
+  render();
+}
+
 function updateGridGlow() {
   document.documentElement.style.setProperty('--mouse-x', `${x + window.scrollX}px`);
   document.documentElement.style.setProperty('--mouse-y', `${y + window.scrollY}px`);
@@ -32,11 +79,13 @@ function render() {
   y = Math.max(0, Math.min(innerHeight - 1, y));
   cursor.style.transform = `translate(${x - 16}px, ${y - 16}px)`;
   updateGridGlow();
+  if (snapped) snapped.classList.toggle('keysor-snapped', snapped.contains(document.elementFromPoint(x, y)));
   cursor.hidden = false;
   document.documentElement.classList.add('keyboard-pointing');
 }
 
 function stop() {
+  clearSnap();
   cancelAnimationFrame(frame);
   frame = 0;
   held.clear();
@@ -70,9 +119,18 @@ function step(now) {
     if (movement.has(code)) { dx += a; dy += b; }
     else { sx += a; sy += b; }
   }
-  const scale = distance / (Math.hypot(dx, dy) || 1);
-  x += dx * scale;
-  y += dy * scale;
+  if (pixelMode) {
+    if ((dx || dy) && now >= nextPixel) {
+      x += dx;
+      y += dy;
+      nextPixel = now + (precision ? 100 : 32);
+    }
+  } else {
+    const scale = distance / (Math.hypot(dx, dy) || 1);
+    x += dx * scale;
+    y += dy * scale;
+  }
+  if (sx || sy) clearSnap();
   render();
   if (sx) scrollAtPointer(true, sx * scrollDistance);
   if (sy) scrollAtPointer(false, sy * scrollDistance);
@@ -102,12 +160,22 @@ document.addEventListener('keydown', event => {
   if (event.repeat) return;
   render();
   if (event.code === 'Space') {
-    const target = document.elementFromPoint(x, y)?.closest('button,a[href],input,select,textarea,label,[role="button"],[onclick]');
+    const target = document.elementFromPoint(x, y)?.closest(controls);
     if (target && !target.matches(':disabled')) {
       target.focus({preventScroll: true});
       target.click();
     }
   } else {
+    if (!held.size && movement.has(event.code)) {
+      originControl = document.elementFromPoint(x, y)?.closest(controls);
+    }
+    if (pixelMode && movement.has(event.code)) {
+      const [dx, dy] = directions[event.code];
+      x += dx;
+      y += dy;
+      nextPixel = performance.now() + 240;
+      render();
+    }
     held.add(event.code);
     if (!frame) {
       last = performance.now() - 16;
@@ -117,7 +185,8 @@ document.addEventListener('keydown', event => {
 });
 document.addEventListener('keyup', event => {
   precision = event.shiftKey;
-  held.delete(event.code);
+  const released = held.delete(event.code);
+  if (released && movement.has(event.code) && !held.size) snapNearby();
   if (!held.size) { cancelAnimationFrame(frame); frame = 0; }
 });
 document.addEventListener('pointermove', event => {

@@ -183,3 +183,8 @@ html.keyboard-pointing, html.keyboard-pointing * { cursor: none !important; }
   text-align: center;
 }
 .hud-tip:lang(ko) { word-break: keep-all; }
+
+html.keyboard-pointing .keysor-snapped {
+  outline: 2px solid #2fffad;
+  outline-offset: 3px;
+}
