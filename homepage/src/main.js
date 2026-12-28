@@ -41,6 +41,53 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Keep descriptions outside the scaled, clipped popup.
+  for (const key of ["hud-btn-lang","hud-sens-dec","hud-sens-inc","hud-btn-pixel","hud-btn-magnet","hud-btn-detail","hud-alert-close","pro_btn"]) {
+    const control = document.querySelector('#hud-container #' + key + ', #hud-container [data-i18n="' + key + '"]');
+    const tip = document.createElement('div');
+    tip.id = key + '-tip';
+    tip.dataset.i18n = tip.id;
+    tip.className = 'hud-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    document.body.append(tip);
+    control.setAttribute('aria-describedby', tip.id);
+
+    function position() {
+      const rect = control.getBoundingClientRect();
+      const x = rect.left + (rect.width - tip.offsetWidth) / 2;
+      const above = rect.top - tip.offsetHeight - 10;
+      tip.style.left = Math.max(8, Math.min(x, document.documentElement.clientWidth - tip.offsetWidth - 8)) + 'px';
+      tip.style.top = (above >= 8 ? above : rect.bottom + 10) + 'px';
+    }
+    function hide() {
+      tip.hidden = true;
+      window.removeEventListener('scroll', position);
+      window.removeEventListener('resize', position);
+      document.removeEventListener('keydown', dismiss);
+    }
+    function dismiss(event) {
+      if (event.key === 'Escape') hide();
+    }
+    function show() {
+      tip.hidden = false;
+      position();
+      window.addEventListener('scroll', position);
+      window.addEventListener('resize', position);
+      document.addEventListener('keydown', dismiss);
+    }
+    control.addEventListener('mouseenter', show);
+    control.addEventListener('mouseleave', hide);
+    control.addEventListener('focus', () => {
+      if (control.matches(':focus-visible')) show();
+    });
+    control.addEventListener('blur', hide);
+    control.addEventListener('click', () => {
+      if (key === 'hud-alert-close') hide();
+      else if (!tip.hidden) requestAnimationFrame(position);
+    });
+  }
+
   // Set initial language
   const savedLang = localStorage.getItem('keysor-lang');
   const browserLang = navigator.language || navigator.userLanguage;

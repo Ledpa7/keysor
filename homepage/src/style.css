@@ -165,3 +165,21 @@ html.keyboard-pointing, html.keyboard-pointing * { cursor: none !important; }
     transition: none;
   }
 }
+
+.hud-tip {
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  max-width: min(270px, 100vw - 16px);
+  pointer-events: none;
+  padding: 8px 12px;
+  border: 1px solid #2fffad59;
+  border-radius: 8px;
+  background: #101d1b;
+  box-shadow: 0 5px 18px #0006;
+  color: #effff8;
+  font: 500 13px/1.5 system-ui, sans-serif;
+  text-wrap: balance;
+  text-align: center;
+}
+.hud-tip:lang(ko) { word-break: keep-all; }

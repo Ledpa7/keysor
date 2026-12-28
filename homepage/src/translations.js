@@ -1,5 +1,13 @@
   export const translations = {
     en: {
+      "hud-btn-lang-tip": "Switch the site language.",
+      "hud-sens-dec-tip": "Lower cursor sensitivity for finer control.",
+      "hud-sens-inc-tip": "Raise cursor sensitivity to move faster.",
+      "hud-btn-pixel-tip": "Toggle pixel-by-pixel cursor movement.",
+      "hud-btn-magnet-tip": "Toggle cursor snapping to nearby controls.",
+      "hud-btn-detail-tip": "Show or hide base speed, top speed and acceleration.",
+      "hud-alert-close-tip": "Close this notice.",
+      "pro_btn-tip": "Open the Keysor Pro checkout page.",
       demo_hint: "Use the W A S D / R F keys to try Keysor.",
       title: "Keysor — Keyboard-only Mouse Cursor Controller",
       description: "Under 3MB ultra-lightweight, ultra-stable native mouse emulator powered by Rust and Win32 low-level hooks. Supports magnet snapping & custom hotkeys.",
@@ -122,6 +130,14 @@
       footer_copyright: "© 2026 Priesm. All rights reserved."
     },
     ko: {
+      "hud-btn-lang-tip": "홈페이지 언어를 전환합니다.",
+      "hud-sens-dec-tip": "커서 감도를 낮춰 더 천천히 움직입니다.",
+      "hud-sens-inc-tip": "커서 감도를 높여 더 빠르게 움직입니다.",
+      "hud-btn-pixel-tip": "한 픽셀씩 정밀하게 움직이는 모드를 켜거나 끕니다.",
+      "hud-btn-magnet-tip": "커서가 가까운 버튼에 자동으로 붙는 기능을 켜거나 끕니다.",
+      "hud-btn-detail-tip": "기본 속도, 최고 속도, 가속도 값을 보거나 숨깁니다.",
+      "hud-alert-close-tip": "안내 창을 닫습니다.",
+      "pro_btn-tip": "Keysor Pro 결제 페이지를 엽니다.",
       demo_hint: "W A S D / R F 키 를 사용하여 키서를 체험하세요.",
       title: "Keysor — 마우스 없는 마우스 커서 조작 유틸리티",
       description: "Rust와 Win32 저수준 훅으로 구현된 3MB 미만 초경량 네이티브 마우스 에뮬레이터. 자석 흡착 모드 및 외부 앱 단축키 실행 지원.",
@@ -244,6 +260,14 @@
       footer_copyright: "© 2026 Priesm. All rights reserved."
     },
     zh: {
+      "hud-btn-lang-tip": "切换网站语言。",
+      "hud-sens-dec-tip": "降低光标灵敏度，让移动更精细。",
+      "hud-sens-inc-tip": "提高光标灵敏度，让移动更快。",
+      "hud-btn-pixel-tip": "开启或关闭逐像素移动模式。",
+      "hud-btn-magnet-tip": "开启或关闭光标自动吸附到附近控件的功能。",
+      "hud-btn-detail-tip": "显示或隐藏基础速度、最高速度和加速度。",
+      "hud-alert-close-tip": "关闭提示窗口。",
+      "pro_btn-tip": "打开 Keysor Pro 付款页面。",
       demo_hint: "使用 W A S D / R F 键体验 Keysor。",
       title: "Keysor — 键盘操控鼠标光标实用工具",
       description: "基于 Rust 和 Win32 低级钩子实现的 3MB 以下超轻量、超稳定原生鼠标模拟器。支持磁铁吸附和自定义快捷键。",
