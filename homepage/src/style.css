@@ -132,3 +132,36 @@ html.keyboard-pointing, html.keyboard-pointing * { cursor: none !important; }
 .btn-free-download-glow:hover svg {
   transform: scale(1.15) translateY(-1px);
 }
+
+/* Interactive controls in the homepage popup demo only. */
+#hud-container :is(button:enabled, a[href]) {
+  cursor: pointer;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out,
+    border-color 150ms, background-color 150ms, color 150ms, filter 150ms;
+}
+
+@media (hover: hover) {
+  #hud-container :is(button:enabled, a[href]):hover {
+    transform: scale(1.055);
+    box-shadow: 0 0 0 1px #2fffad, 0 4px 12px #2fffad38;
+  }
+}
+
+#hud-container :is(button:enabled, a[href]):focus-visible {
+  outline: 2px solid #2fffad;
+  outline-offset: 2px;
+}
+
+#hud-container :is(button:enabled, a[href]):active {
+  transform: scale(.96);
+  box-shadow: 0 0 0 1px #2fffad;
+  transition-duration: 70ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hud-container :is(button:enabled, a[href]),
+  #hud-container :is(button:enabled, a[href]):is(:hover, :active) {
+    transform: none;
+    transition: none;
+  }
+}
